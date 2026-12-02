@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="t">
+<title id="t">Sustainable Impact</title>
+<style>
+*{transform-box:fill-box}
+@keyframes barrise{0%{transform:scaleY(.1)}25%,85%{transform:scaleY(1)}96%,100%{transform:scaleY(.1)}}
+@keyframes sprout{0%,25%{transform:scale(0)}42%,85%{transform:scale(1)}96%,100%{transform:scale(0)}}
+@keyframes sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes float{0%{transform:translateY(8px);opacity:0}30%{opacity:1}100%{transform:translateY(-30px);opacity:0}}
+@keyframes arrow{0%,20%{stroke-dashoffset:90}60%,100%{stroke-dashoffset:0}}
+.bar{transform-origin:50% 100%;animation:barrise 4s ease-in-out infinite}
+.sprout{transform-origin:50% 100%;animation:sprout 4s ease-in-out .9s infinite}
+.sway{transform-origin:50% 100%;animation:sway 2.6s ease-in-out infinite}
+.sun{transform-origin:50% 50%;animation:spin 14s linear infinite}
+.float{animation:float 3.5s ease-in infinite}
+.arrow{stroke-dasharray:90;animation:arrow 4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E3EEF9"/><stop offset="1" stop-color="#DDF6E8"/></linearGradient></defs>
+<rect width="200" height="200" fill="url(#bg)"/>
+<g class="sun"><circle cx="40" cy="44" r="8" fill="#8EE6AE"/><path d="M40 28 V32 M40 56 V60 M24 44 H28 M52 44 H56 M28.700 32.700 L31.500 35.500 M48.500 52.500 L51.300 55.300 M51.300 32.700 L48.500 35.500 M31.500 52.500 L28.700 55.300" stroke="#12C25A" stroke-width="2.500" stroke-linecap="round"/></g>
+<g transform="translate(0 6)">
+<path class="arrow" d="M44 126 L78 108 L104 90 L132 66" stroke="#04406F" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="90" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect class="bar" x="40" y="138" width="20" height="22" rx="3" fill="#04406F"/>
+<rect class="bar" style="animation-delay:.15s" x="66" y="122" width="20" height="38" rx="3" fill="#0E5A83"/>
+<rect class="bar" style="animation-delay:.3s" x="92" y="104" width="20" height="56" rx="3" fill="#0F7A8A"/>
+<rect class="bar" style="animation-delay:.45s" x="118" y="84" width="20" height="76" rx="3" fill="#0FA06E"/>
+<rect class="bar" style="animation-delay:.6s" x="144" y="62" width="20" height="98" rx="3" fill="#12C25A"/>
+<rect x="28" y="160" width="148" height="5" rx="2.500" fill="#022B4D"/>
+<g class="sprout">
+<path d="M154 62 V44" stroke="#0C8F43" stroke-width="3.500" fill="none" stroke-linecap="round"/>
+<path class="sway" d="M154 50 C145 50 141 42 141 36 C149 36 154 42 154 50 Z" fill="#12C25A"/>
+<path class="sway" style="animation-delay:.5s" d="M154 44 C163 44 167 36 167 30 C159 30 154 36 154 44 Z" fill="#8EE6AE"/>
+</g>
+<circle class="float" cx="52" cy="150" r="2.500" fill="#12C25A"/>
+<circle class="float" style="animation-delay:1.2s" cx="100" cy="150" r="2" fill="#04406F"/>
+<circle class="float" style="animation-delay:2.4s" cx="130" cy="150" r="2.500" fill="#12C25A"/>
+</g>
+</svg>

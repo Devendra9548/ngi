@@ -50,6 +50,7 @@
   background-size: cover;
   background-position: top center;
   background-repeat: no-repeat;
+  padding-bottom: 120px;
 }
 .second-section h2 {
   margin-bottom: 12px;
@@ -76,6 +77,14 @@
   left: 10px;
   width: 48%;
   bottom: 0px;
+}
+
+.about-clm h1 {
+  color: rgb(117, 172, 57);
+  font-family: "Geist", sans-serif;
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 #india-map {

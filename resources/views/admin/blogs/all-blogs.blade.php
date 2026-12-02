@@ -1,179 +1,58 @@
-@extends('templates.admin.admin-main')
-@section('title')
-All Products
-@endsection
-
-@section('customcss')
-<link rel="stylesheet" type="text/css" href="/assets/css/admin/rte_theme_default.css">
-<meta name="csrf-token" content="{{ csrf_token() }}">
-
-@endsection
+@extends('templates.admin.cms')
+@section('title', 'All Blogs')
 
 @section('body')
-<x-admintopheader />
-<div class="main-container">
-    <x-blogmenu />
-
-    <!-- Modal -->
-    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-scrollable modal-fullscreen">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Products Actions</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body" style="background: #e5e5e5;">
-                    <div id="result"></div>
-                    <div id="layoutdiv" style="position: absolute; width: 100%;z-index: 999;left: 0px;height:100%;">
-                    </div>
-                    <div id="getformdata"></div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-
-                </div>
-            </div>
-        </div>
+<div class="cardx">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+        <form method="GET" action="{{ route('all-blogs') }}" class="d-flex gap-2 flex-grow-1" style="max-width:520px">
+            <input type="text" name="search" value="{{ $search }}" class="form-control" placeholder="Title, short text ya category se search...">
+            <button class="btn btn-brand">Search</button>
+            @if($search)<a href="{{ route('all-blogs') }}" class="btn btn-outline-secondary">Clear</a>@endif
+        </form>
+        <a href="{{ route('add-blog') }}" class="btn btn-brand"><i class="fa-solid fa-plus"></i> Add Blog</a>
     </div>
 
-    <!-- second section -->
-    <div class="container mt-5">
-        <div class="row bg-white mx-1">
-            <div class="col-6 d-flex justify-content-start align-items-center">
-                <p class="m-0 py-3 fs-5 fw-bold"> All Products</p>
-            </div>
-            <div class="col-6 d-flex justify-content-center align-items-center">
-                <form action="" style="position:relative" class="w-100">
-                    <input type="text" placeholder="Search Any Blog...With Title & Category" name="search" class="form-control w-100" value="{{$search}}">
-                    <input type="submit" value="Search" style="position:absolute;right:0px;top:0px" class="btn btn-primary">
-                </form>
-            </div>
-        </div><br>
-        <div class="row bg-white mx-1">
-            <div class="col-12">
-                <table class="table table-striped" width="100%">
-                    <thead>
-                        <tr>
-                            <th>Id</th>
-                            <th>Title</th>
-                            <th>Image</th>
-                            <th style="text-align:end">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($blog as $items)
-                        <tr>
-                            <td width="15%"> {{ $items->id }}</td>
-                            <td width="50%"> {{ $items->title }}</td>
-                            <td> <img src="/recent-blogs-thumb/{{ $items->file }}" alt="{{ $items->file }}" style="width:150px; height: 80px;object-fit: cover;border: 1px solid #0009;"></td>
-                            <td class="text-end" style="tex-align:end"  width="20%">
-                                <a href="#" class="btn btn-warning text-white edit m-1" value="{{ $items->id }}"
-                                      data-bs-toggle="modal" data-bs-target="#exampleModal"><i
-                                        class="fa-solid fa-pen-to-square"></i></a>
-                                <a href="#" class="btn btn-danger text-white delete m-1" value="{{ $items->id }}"><i
-                                        class="fa-solid fa-trash"></i> </a>
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-                
-
-            </div>
-        </div>
+    <div class="table-responsive">
+        <table class="tbl">
+            <thead>
+                <tr><th>#</th><th>Image</th><th>Title</th><th>Category</th><th>Date</th><th class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+            @forelse($blogs as $b)
+                <tr>
+                    <td>{{ $b->id }}</td>
+                    <td>
+                        @if($b->file)
+                            <img class="bt" src="/blogs/{{ $b->file }}" alt="" onerror="this.style.visibility='hidden'">
+                        @else
+                            <span class="text-muted small">No image</span>
+                        @endif
+                    </td>
+                    <td style="max-width:360px">
+                        <div class="fw-semibold">{{ $b->title }}</div>
+                        <div class="text-muted small">/blog/{{ $b->slug ?: '— slug missing —' }}</div>
+                    </td>
+                    <td>@if($b->blogCategory)<span class="pill">{{ $b->blogCategory->bcname }}</span>@else<span class="text-muted small">—</span>@endif</td>
+                    <td class="text-muted small">{{ optional($b->created_at)->format('j M, Y') }}</td>
+                    <td class="text-end text-nowrap">
+                        @if($b->slug)
+                        <a href="/blog/{{ $b->slug }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Website par dekho"><i class="fa-solid fa-up-right-from-square"></i></a>
+                        @endif
+                        <a href="{{ route('edit-blog', $b->id) }}" class="btn btn-sm btn-warning text-white" title="Edit"><i class="fa-solid fa-pen-to-square"></i></a>
+                        <form method="POST" action="{{ route('delete-blog', $b->id) }}" class="d-inline"
+                              onsubmit="return confirm('Ye blog permanently delete hoga. Pakka?')">
+                            @csrf @method('DELETE')
+                            <button class="btn btn-sm btn-danger" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            @empty
+                <tr><td colspan="6" class="text-center text-muted py-5">Koi blog nahi mila.</td></tr>
+            @endforelse
+            </tbody>
+        </table>
     </div>
 
+    <div class="mt-3">{{ $blogs->links('pagination::bootstrap-5') }}</div>
 </div>
-<script src="/assets/js/admin/all_plugins.js"></script>
-<script src="/assets/js/admin/rte.js"></script>
-<script>
-var editor1cfg = {}
-editor1cfg.toolbar = "basic";
-var editor1 = new RichTextEditor("#div_editor1", editor1cfg);
-
-function previewImage() {
-    var preview = document.getElementById('preview');
-    var fileInput = document.getElementById('imageInput');
-    var file = fileInput.files[0];
-
-    // Check if a file is selected
-    if (file) {
-        var reader = new FileReader();
-
-        // Set up the reader onload event
-        reader.onload = function(e) {
-            // Create an image element
-            var img = new Image();
-            img.src = e.target.result;
-            img.width = 150;
-            img.classList.add('mb-3');
-
-            // Append the image to the preview div
-            preview.innerHTML = '';
-            preview.appendChild(img);
-        };
-
-        // Read the file as a data URL
-        reader.readAsDataURL(file);
-    } else {
-        // If no file is selected, clear the preview
-        preview.innerHTML = '';
-    }
-}
-</script>
-
-
-<script>
-$(document).ready(function() {
-    $(".delete").click(function(event) {
-        event.preventDefault();
-        $('#layoutdiv').hide();
-        var data = confirm("Are You Sure You Want to Delete It?");
-        if (data == true) {
-            var datas = $(this).attr('value');
-            $.ajax({
-                type: "DELETE",
-                url: "/admin/delete-blog/" + datas,
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr(
-                        'content') // Include CSRF token for Laravel protection
-                },
-                success: function(data) {
-                    alert("Deleted Successfully!")
-                    location.reload();
-                },
-
-                error: function(XMLHttpRequest, textStatus, errorThrown) {
-                    alert("Before Delete Please Remove Category From Blogs");
-                }
-            });
-        }
-    });
-});
-</script>
-
-<script>
-$(document).ready(function() {
-    $(".edit").click(function(event) {
-        event.preventDefault();
-        $('#layoutdiv').hide();
-        var datas = $(this).attr('value');
-
-        $.ajax({
-            type: "GET",
-            url: "/admin/edit-blog/" + datas,
-            success: function(data) {
-                $("#getformdata").html(data);
-
-            }
-        });
-    });
-});
-</script>
-
-
-</body>
 @endsection
-
-
-

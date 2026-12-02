@@ -1,0 +1,63 @@
+START HERE - RichTextEditor / PHP
+========================================
+1. Extract the entire ZIP to a new folder. Do not run files inside the ZIP.
+Keep the included editor runtime and styles together. This example already includes the runtime; you do not need a second core ZIP.
+- image-handling.html : Start here for your first image upload: setup, storage and troubleshooting
+- richtexteditor.d.ts : TypeScript declarations. Use import type { RichTextEditorConfig } from './richtexteditor'; keep loading rte.js normally. This declaration file does not load runtime scripts.
+- typed-integration.ts : Optional browser TypeScript example. It does not replace this demo's C#, PHP, Angular, React or Vue entrypoint. Compile through your application's toolchain, not a script tag pointing to the .ts file.
+Typed image setup: createImageUploads('/your-upload-endpoint', () => ({ 'X-CSRF-Token': readCurrentToken() })); pass the result to both mountEditor(host, uploads) and readContentForSave(editor, uploads). Replace the endpoint/token reader with your application's own settings.
+This adapter POSTs the raw file and expects READY:<image-url>, matching these demos. It is not a multipart or JSON adapter. Same-origin upload URLs only; use the existing framework-specific image adapter for local cross-origin examples. Calling readContentForSave without uploads does not check adapter failures.
+After a failed/cancelled upload: retry the same file or remove/review the affected image, then explicitly acknowledgeErrors(). Never acknowledge automatically on Save. Inspect getState().errors for UI messages. This starter has no automatic retry; configure retries only after confirming the server handles repeated uploads safely.
+First integration: run this demo unchanged, enter text, upload one image, then save getHTMLCode() only after getPendingUploadCount() is zero and upload errors have been handled. Configure your authenticated backend before production; browser checks do not replace server validation.
+- IMAGE-UPLOAD.md : Exact first-image commands and page URL for this demo
+
+2. Run this example
+This demo requires PHP 8 or later with DOM for document sanitization. Enable GD and EXIF for processed JPEG/PNG image uploads (EXIF is required for JPEG camera orientation). Check php -v and php -m. See IMAGE-UPLOAD.md.
+Use a currently supported PHP release for any public deployment.
+Open a terminal in this extracted folder (the one containing index.php) and run:
+    php -S localhost:8000
+Then open http://localhost:8000/index.php. Stop the server with Ctrl+C when finished.
+Image uploads are saved into an imageuploads folder next to rte-upload.php; the server needs write permission there.
+More detail: README.md in this folder.
+
+WHERE TO MAKE YOUR FIRST CHANGE
+- index.php (example entry page/component)
+First change the example text or toolbar and confirm the change in your browser. Keep the original example working before moving its integration into your app.
+
+FILES TO REUSE IN YOUR APPLICATION
+- image-store.php : PHP processed-image store: quota, exclusive writes and linked-path checks
+- storage-policy.php : PHP demo upload capability and virtual-name validation; not authentication
+- image-handling.html : Offline image handling guide: upload, resize, edit, security and troubleshooting
+- IMAGE-UPLOAD.md : Validated image upload, automatic resize policies, and editor callback setup
+- image-policy.php : PHP/GD image decoding, EXIF camera orientation, re-encoding, dimension and byte limits
+- rte-image-upload.php : Opt-in PHP JPEG/PNG processing endpoint
+- document.php : Example document backend; review before adapting
+- rte-upload.php : Example upload endpoint; review access and validation before deployment
+These are source files, not standalone pages to double-click. Run the example first. Preserve wrapper cleanup when adapting components, and connect data handling to your own backend.
+
+3. Check that it works
+Open an editor example. Type a sentence, select a word, and apply Bold. Paste some non-sensitive content and check its formatting.
+Next, read the HTML using the example's editor API. Reading HTML does not persist it: your application must save it and reload it when the page opens.
+This example posts the editor's HTML to its own server pages; use them as the pattern for saving in your application.
+Start with editing and saving before configuring AI or collaboration.
+
+BEFORE CONNECTING YOUR APPLICATION
+LOCAL DEMO ONLY: these examples do not provide a complete authentication or permission model. Do not expose them publicly without access controls for documents, uploads, collaboration and AI settings.
+Configure provider credentials privately after extraction. Never put real credentials in downloadable files, including .env.example. AI provider settings must be administrator-only.
+[ ] Editing: type, format, undo, and paste representative non-sensitive content.
+[ ] HTML: read the current content, save it through your backend, reload the page, and restore it.
+[ ] Uploads: configure your upload endpoint, enforce authentication and file validation on the server, and check a failed upload as well as a successful one.
+[ ] Security: treat submitted HTML as untrusted and sanitize it on the server before displaying it to other users. Keep provider secrets on the server.
+[ ] Deployment: verify runtime asset paths under your real application URL and review the license for your deployment.
+
+IF YOU GET STUCK
+- Blank editor: check the first browser Console error and failed Network requests. Runtime URLs must return JavaScript, not a 404 or HTML fallback.
+- Unstyled toolbar: check the theme CSS request and keep scripts/styles from the same release.
+- Content lost after refresh: check your save endpoint response and reload the saved HTML; an editor value alone is not a database.
+
+NEED HELP?
+https://richtexteditor.com/support
+Include the ZIP name, editor/framework versions, command or action that failed, first error, and a small reproducible example.
+Remove API keys, passwords, and private documents before sharing.
+Guide: https://richtexteditor.com/docs/quick-start
+Licensing: https://richtexteditor.com/license

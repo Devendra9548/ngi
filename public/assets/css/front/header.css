@@ -39,6 +39,8 @@
 }
 .topbar p, .topbar i {
   color: #fff !important;
+  font-size: 18px;
+  line-height: 1;
 }
 .topbar p {
   font-size: 14px !important;

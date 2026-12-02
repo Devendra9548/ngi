@@ -46,7 +46,18 @@ class frontendController extends Controller
         $pageseo = PageSeo::where('pagename', 'Home')->get();
         $homepageseo = PageSeo::where('pagename', 'Home')->get();
         $gseo = GlobalSeo::find(1);
-        return view('home', ['pageseo'=>$pageseo,'gseo'=>$gseo,'homepageseo'=>$homepageseo]);
+
+        // Home page ka saara content admin > Home Page se aata hai
+        $cms = new \App\Services\HomeCms();
+        $homeBlogs = Blog::with('blogCategory')
+            ->latest()
+            ->take(max(1, (int) $cms->get('blogs', 'count', 4)))
+            ->get();
+
+        return view('home', [
+            'pageseo'=>$pageseo,'gseo'=>$gseo,'homepageseo'=>$homepageseo,
+            'cms'=>$cms,'homeBlogs'=>$homeBlogs,
+        ]);
     }
 
     function home2(){
@@ -60,10 +71,14 @@ class frontendController extends Controller
     {
         $blogs = Blog::with('blogCategory')
     ->when(request('search'), function ($query) {
-        $query->where('title', 'like', '%' . request('search') . '%')
+        $query->where(function ($q) {
+            $q->where('title', 'like', '%' . request('search') . '%')
+              ->orWhere('shortdesc', 'like', '%' . request('search') . '%')
               ->orWhere('description', 'like', '%' . request('search') . '%');
+        });
     })
-    ->paginate(8)
+    ->orderByDesc('id')
+    ->paginate(max(1, (int) (new \App\Services\HomeCms())->get('blog_page', 'per_page', 8)))
     ->withQueryString();
         $pageseo = PageSeo::where('pagename', 'Blog')->get();
         $homepageseo = PageSeo::where('pagename', 'Blog')->get();
@@ -216,6 +231,7 @@ class frontendController extends Controller
         $name = $req->name;
         $email = $req->email;
         $phone = $req->phone;
+        $subject = $req->subject;
         $message = $req->message;
 
 
@@ -259,130 +275,24 @@ class frontendController extends Controller
         $dbs->email = $email;
         $dbs->phone = $phone;
         $dbs->message = $message;
+        $dbs->subject = $subject;
         $dbs->save(); 
         
 
-        // $mailData = [
-        //     'name' => $name, 
-        //     'email' => $email, 
-        //     'phone' => $phone,
-        //     'message' => $message,
-        //     'ip' => $ip,
-        //     'location' => $location,
-        // ];
+        $mailData = [
+            'name' => $name, 
+            'email' => $email, 
+            'phone' => $phone,
+            'message' => $message,
+            'ip' => $ip,
+            'location' => $location,
+        ];
           
-        // Mail::to('semzoglobal@gmail.com')->send(new ContactMail($mailData));
+        Mail::to('web.thakurdeva@gmail.com')->send(new ContactMail($mailData));
 
         return true;
     }
 
-
-    function sendaffiliateform(Request $req){
-        $dbs = new Affiliate();
-        $name = $req->name;
-        $cname = $req->cname;
-        $phone = $req->phone;
-        $wphone = $req->wphone;
-        $country = $req->country;
-        $address = $req->address;
-        $partnership = $req->partnership;
-        $email = $req->email;
-        $message = $req->message;
-        $signature = $req->signature;
-
-        $signatureData = $req->signature;
-
-
-        $dbs->name = $name;
-        $dbs->cname = $cname;
-        $dbs->phone = $phone;
-        $dbs->wphone = $wphone;
-        $dbs->country = $country;
-        $dbs->address = $address;
-        $dbs->partnership = $partnership;
-        $dbs->email = $email;
-        $dbs->message = $message;
-        
-        // Remove base64 prefix
-        $image = str_replace('data:image/png;base64,', '', $signatureData);
-        $image = str_replace(' ', '+', $image);
-        
-        // Generate a unique file name
-        $imageName = 'signature_' . time() . '.png';
-        
-        // Define your public path
-        $customFolderPath = public_path('signature');
-        
-        // Create the folder if it doesn’t exist
-        if (!\File::exists($customFolderPath)) {
-            \File::makeDirectory($customFolderPath, 0755, true);
-        }
-        
-        // Decode and save the image
-        \File::put($customFolderPath . '/' . $imageName, base64_decode($image));
-        
-    
-  
-        $ip = $this->getClientIp($req);
-        $lat = $req->input('lat');
-        $lon = $req->input('lon');
-
-        $location = null;
- 
-        if ($lat && $lon) {
-           $location = [
-            'source' => 'browser',
-            'latitude' => $lat,
-            'longitude' => $lon,
-           ];
-        } else {
-            try {
-                 $resp = Http::timeout(5)->get("https://ipapi.co/{$ip}/json/");
-                   if ($resp->ok()) {
-                       $json = $resp->json();
-                       $location = [
-                           'source' => 'ip',
-                           'ip' => $ip,
-                           'city' => $json['city'] ?? null,
-                           'region' => $json['region'] ?? null,
-                           'country' => $json['country_name'] ?? null,
-                           'postal' => $json['postal'] ?? null,
-                           'latitude' => $json['latitude'] ?? ($json['lat'] ?? null),
-                           'longitude' => $json['longitude'] ?? ($json['lon'] ?? null),
-                           'timezone' => $json['timezone'] ?? null,
-                           'org' => $json['org'] ?? null,
-                       ];
-                   }
-               } catch (\Exception $e) {
-                   
-                   \Log::warning('Geo lookup failed for IP ' . $ip . ': ' . $e->getMessage());
-               }
-           }
-
-        $dbs->imageName = $imageName;
-        $dbs->ipaddress = $ip;
-        $dbs->clocation = json_encode($location);
-        $dbs->save(); 
-
-        // $mailData = [
-        //     'name' => $name, 
-        //     'cname' => $cname,
-        //     'phone' => $phone,
-        //     'wphone' => $wphone,
-        //     'country' => $country,
-        //     'address' => $address,
-        //     'partnership' => $partnership,
-        //     'email' => $email,
-        //     'message' => $message,
-        //     'signature' => $signature,
-        //     'imageName' => $imageName,
-        //     'ipaddress' => $ip,
-        //     'clocation' => $location,
-        // ];
-          
-        // Mail::to('semzoglobal@gmail.com')->send(new AffiliateMail($mailData));
-        return true;
-    }
 
     function reviewData(Request $req){
         $dbs = new ProductReview();
@@ -453,9 +363,9 @@ class frontendController extends Controller
     
 
     function singleblog($slug){
-        $blog = Blog::where('slug', $slug)->first();
-        $allblog = Blog::all();
-        return view('single-blog',['blog'=>$blog, 'allblog'=>$allblog]);
+        $blog = Blog::with('blogCategory')->where('slug', $slug)->firstOrFail();
+        $related = Blog::where('id', '!=', $blog->id)->orderByDesc('id')->take(6)->get();
+        return view('single-blog',['blog'=>$blog, 'related'=>$related]);
     }
 
     function singlecategories($slug){

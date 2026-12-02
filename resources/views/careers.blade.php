@@ -98,8 +98,8 @@ Our culture is rooted in collaboration, inclusivity, and shared ambition. By wor
     <div class="container py-5">
         <h2>Great talent belongs in Great places</h2>
         <h2>we’d love to hear from you!</h2>
-        <p class="m-0"><a class="btn-blue" href="mailto:semzoglobal@gmail.com"><i class="fa fa-envelope" aria-hidden="true"></i>
- semzoglobal@gmail.com</a></p>
+        <p class="m-0"><a class="btn-blue" href="mailto:web.thakurdeva@gmail.com"><i class="fa fa-envelope" aria-hidden="true"></i>
+ web.thakurdeva@gmail.com</a></p>
     </div>
 </section>
 @endsection

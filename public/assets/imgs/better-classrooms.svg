@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="t">
+<title id="t">Better Classrooms</title>
+<style>
+*{transform-box:fill-box}
+@keyframes cloud{0%{transform:translateX(-50px)}100%{transform:translateX(60px)}}
+@keyframes twinkle{0%,100%{transform:scale(1) rotate(0deg);opacity:1}50%{transform:scale(1.35) rotate(18deg);opacity:.75}}
+@keyframes sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes write{0%{transform:scaleX(0)}25%,85%{transform:scaleX(1)}96%,100%{transform:scaleX(0)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.cloud{animation:cloud 8s linear infinite}
+.tw{transform-origin:50% 50%;animation:twinkle 2.2s ease-in-out infinite}
+.sway{transform-origin:50% 100%;animation:sway 2.6s ease-in-out infinite}
+.write{transform-origin:0% 50%;animation:write 5s ease-in-out infinite}
+.sun{transform-origin:50% 50%;animation:spin 12s linear infinite}
+.books{animation:bounce 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E6F1FB"/><stop offset="1" stop-color="#E1F6EA"/></linearGradient>
+<clipPath id="win"><rect x="32" y="44" width="44" height="52"/></clipPath>
+</defs>
+<rect width="200" height="200" fill="url(#bg)"/>
+<rect y="150" width="200" height="50" fill="#CBE8D8"/>
+<rect x="30" y="42" width="48" height="56" rx="4" fill="#C2E4F7"/>
+<g clip-path="url(#win)">
+<g class="sun"><circle cx="64" cy="56" r="6" fill="#8EE6AE"/><path d="M64 44 V48 M64 64 V68 M52 56 H56 M72 56 H76 M55.500 47.500 L58.300 50.300 M69.700 61.700 L72.500 64.500 M72.500 47.500 L69.700 50.300 M58.300 61.700 L55.500 64.500" stroke="#12C25A" stroke-width="2" stroke-linecap="round"/></g>
+<g class="cloud"><ellipse cx="44" cy="82" rx="11" ry="5" fill="#FFFFFF"/><ellipse cx="52" cy="78" rx="7" ry="5" fill="#FFFFFF"/></g>
+</g>
+<rect x="30" y="42" width="48" height="56" rx="4" fill="none" stroke="#04406F" stroke-width="4"/>
+<path d="M54 42 V98 M30 70 H78" stroke="#04406F" stroke-width="3" fill="none"/>
+<rect x="92" y="40" width="82" height="54" rx="5" fill="#04406F"/>
+<rect x="92" y="92" width="82" height="5" rx="2.500" fill="#022B4D"/>
+<rect class="write" x="102" y="52" width="34" height="5" rx="2.500" fill="#FFFFFF" fill-opacity="0.85"/>
+<rect class="write" style="animation-delay:.5s" x="102" y="64" width="50" height="5" rx="2.500" fill="#FFFFFF" fill-opacity="0.55"/>
+<rect class="write" style="animation-delay:1s" x="102" y="76" width="40" height="5" rx="2.500" fill="#12C25A"/>
+<polygon class="tw" points="158,50 161,57 168,58 163,63 164,70 158,66 152,70 153,63 148,58 155,57" fill="#8EE6AE"/>
+<g class="books">
+<rect x="44" y="104" width="24" height="9" rx="1.500" fill="#04406F"/>
+<rect x="48" y="96" width="20" height="8" rx="1.500" fill="#8EE6AE"/>
+</g>
+<rect x="30" y="114" width="68" height="8" rx="3" fill="#12C25A"/>
+<rect x="38" y="122" width="5" height="32" fill="#022B4D"/>
+<rect x="85" y="122" width="5" height="32" fill="#022B4D"/>
+<rect x="110" y="114" width="68" height="8" rx="3" fill="#12C25A"/>
+<rect x="118" y="122" width="5" height="32" fill="#022B4D"/>
+<rect x="165" y="122" width="5" height="32" fill="#022B4D"/>
+<path d="M136 114 L140 100 H156 L160 114 Z" fill="#04406F"/>
+<path class="sway" d="M148 100 C148 92 142 90 140 86 C146 86 150 90 148 100 Z" fill="#12C25A"/>
+<path class="sway" style="animation-delay:.4s" d="M148 100 C148 92 154 90 156 86 C150 86 146 90 148 100 Z" fill="#4FD485"/>
+</svg>

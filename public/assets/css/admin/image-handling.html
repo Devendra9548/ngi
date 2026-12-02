@@ -1,0 +1,377 @@
+﻿<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image handling — RichTextEditor download guide</title>
+<style>body{font:17px/1.65 system-ui,sans-serif;color:#203047;max-width:960px;margin:40px auto;padding:0 24px}h1,h2{line-height:1.2}a{color:#145dc1}pre{background:#f0f4fa;padding:18px;overflow:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd6e2;padding:10px;text-align:left}aside{border-left:4px solid #c78313;padding:8px 20px;background:#fff8e8}code{font-size:.9em}</style>
+</head><body>
+<nav><a href="START-HERE.html">Setup guide</a> · <a href="#own-application">Set up in your application</a></nav>
+<h1>Image handling</h1>
+<h2>First time? Get one image working first</h2>
+<ol>
+<li><strong>Extract one demo ZIP.</strong> Keep its included editor scripts and styles. Read
+<code>IMAGE-UPLOAD.md</code> in that demo for its exact commands and URL. No gallery,
+database or API key is required for the local image test.</li>
+<li><strong>Start the server.</strong> ASP.NET and PHP need their web server. React, Vue,
+Angular and plain JavaScript need the included Node image-server <em>as well as</em>
+the page/dev server. Opening an HTML file directly does not start either server.</li>
+<li><strong>Open the upload-enabled page.</strong> MVC/Razor: home page; Blazor:
+<code>/fileupload</code>; Web Forms: <code>/Default.aspx</code>; PHP:
+<code>/form.php?uploads=server</code>; React/Vue/Angular: append
+<code>?uploads=server</code>; plain JS: <code>/image-upload.html</code>.</li>
+<li><strong>Upload a small JPEG/PNG.</strong> Start under 1 MB. Drop it into the editor
+or use the image-upload control. The server creates <code>processedimages</code>
+automatically; its account needs write access, not everyone on the machine.</li>
+<li><strong>Verify the stored result.</strong> The upload response should start with
+<code>READY:</code>. Open the inserted image URL in a new tab. A generated PNG should
+exist in processedimages (under wwwroot for Core, image-server for Node).
+Save the editor HTML separately to preserve the document after reload.</li>
+</ol>
+<p><strong>Three different actions:</strong> inserting an existing image URL does not
+upload a file; resizing its display in the editor does not shrink the stored file;
+uploading an image does not save the document.</p>
+<details><summary>Moving this setup into your own application</summary>
+<ol><li>Copy the matching-language upload endpoint, image policy, storage policy and image
+store together; install its dependencies. The Node backend belongs on the server, not
+inside the browser bundle. Review ImageSharp licensing for Core.</li>
+<li>Configure an absolute, service-owned storage directory on the server and the public
+URL that serves it. Do not accept either path from request parameters.</li>
+<li>Assign file_upload_handler before creating the editor. It must POST to your endpoint
+and call callback(url) or callback(null, message). See the examples below.</li>
+<li>Use same-origin HTTPS URLs in production, including any application subpath. Do not
+ship the local demo URL 127.0.0.1:5001 as your production backend.</li>
+<li>Add your application's authentication, authorization and CSRF controls, then repeat
+the upload and document-save checks. The samples do not provide user accounts.</li></ol>
+</details>
+<p>Start with a real JPEG or PNG, upload it to your own server, then insert the returned URL.
+Changing an image's displayed width in the editor does not resize the stored file.
+The included server examples decode and re-encode the image before saving it.</p>
+<aside>These are learning examples, not production upload services. Add access control and deployment protections before making them public. Never use client-side validation as your security boundary.</aside>
+<h2>1. Choose your included example</h2>
+<p>Each demo package has <code>IMAGE-UPLOAD.md</code> with exact startup instructions and source locations.
+The main documentation archive is a guide, not a running multi-language backend; choose the corresponding demo archive.</p>
+<table><tr><th>Demo</th><th>Server code</th><th>Try it</th></tr>
+<tr><td>ASP.NET Core MVC / Razor</td><td>C# ImageSharp; ImageUploadPolicy.cs and Controllers/RTEUploadController.cs</td><td>Use the existing upload-enabled editor pages. POST /RTEUpload/ImageUploadHandler.</td></tr>
+<tr><td>Blazor Server</td><td>C# ImageSharp; ImageUploadPolicy.cs and Program.cs</td><td>Open /fileupload. POST /imageupload.</td></tr>
+<tr><td>ASP.NET Framework MVC / Web Forms</td><td>C# System.Drawing sample; ImageUploadPolicy.cs plus controller or RTEUpload.ashx</td><td>Use existing upload-enabled pages on Windows / IIS Express.</td></tr>
+<tr><td>PHP</td><td>PHP 8 + GD + EXIF; image-policy.php and rte-image-upload.php</td><td>Open form.php?uploads=server.</td></tr>
+<tr><td>JavaScript / React / Vue</td><td>JavaScript Node.js + sharp; image-server/server.mjs</td><td>Start the companion server; open image-upload.html (plain JS), or add ?uploads=server to the app URL.</td></tr>
+<tr><td>Angular</td><td>TypeScript Node.js + sharp; image-server/server.ts</td><td>Start the companion server; open the Angular app with ?uploads=server.</td></tr></table>
+<h2>2. Understand the upload contract</h2>
+<p>Configure <code>file_upload_handler</code> before constructing the editor. The editor supplies a File/Blob.
+Call <code>callback(url)</code> once on success, or <code>callback(null, message)</code> once on failure.
+The examples return plain text <code>READY:&lt;url&gt;</code> or <code>ERROR:&lt;message&gt;</code>, not JSON.
+A returned URL must remain accessible after the document is saved and reloaded.</p>
+<pre><code>const config = {};
+config.file_upload_handler = function (file, callback) {
+  // C# MVC/Razor example: raw bytes, not multipart.
+  const query = new URLSearchParams({
+    name: file.name || 'edited-image.png',
+    type: file.type || 'image/png'
+  });
+  fetch('/RTEUpload/ImageUploadHandler?' + query, {
+    method: 'POST', body: file
+  }).then(async response =&gt; {
+    const text = await response.text();
+    if (!response.ok || !text.startsWith('READY:'))
+      throw new Error(text || 'Upload failed');
+    callback(text.slice(6));
+  }).catch(error =&gt; callback(null, error.message));
+};
+// Older plugin bundles use the global callback for edited-image saves.
+window.rte_file_upload_handler = config.file_upload_handler;
+const editor = new RichTextEditor('#editor', config);</code></pre>
+<p>Blazor and Node use raw bytes too, at their endpoints above. PHP is different: append the file to
+<code>new FormData()</code> under <code>fileforphp</code> and POST to <code>rte-image-upload.php</code>.
+Do not manually set multipart Content-Type; the browser supplies the boundary. Use application-relative
+URLs when hosted in a virtual directory. Do not send raw bytes to the PHP multipart endpoint.</p>
+<h2 id="own-application">Complete example for your own application</h2>
+<p>First get the matching demo working. Then place this example at your application's
+root alongside the richtexteditor asset folder. Select the backend you are running;
+this HTML does not create or start a server. Keep the demo's license/runtime files
+together and review your deployment license.</p>
+<pre><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;My first image upload&lt;/title&gt;
+  &lt;link rel="stylesheet" href="./richtexteditor/rte_theme_default.css"&gt;
+  &lt;script src="./richtexteditor/rte.js"&gt;&lt;/script&gt;
+  &lt;script src="./richtexteditor/plugins/all_plugins.js"&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div id="editor"&gt;&lt;p&gt;Insert or drop a small JPEG/PNG here.&lt;/p&gt;&lt;/div&gt;
+  &lt;button id="read-html" type="button"&gt;Read document HTML&lt;/button&gt;
+  &lt;pre id="result"&gt;&lt;/pre&gt;
+  &lt;script&gt;
+    // Choose ONE backend you actually started: core, blazor, framework, webforms, php, node.
+    const backend = 'core';
+    const endpoints = {
+      core: './RTEUpload/ImageUploadHandler',
+      blazor: './imageupload',
+      framework: './RTEUpload/ImageUploadHandler',
+      webforms: './RTEUpload.ashx',
+      php: './rte-image-upload.php',
+      node: 'http://127.0.0.1:5001/imageupload' // local testing only
+    };
+    // This example page lives at the application root. For nested pages, use your
+    // application's actual base path, e.g. /myapp/RTEUpload/ImageUploadHandler.
+    const endpoint = new URL(endpoints[backend], window.location.href);
+    const config = {};
+    config.file_upload_handler = function (file, callback) {
+      const url = new URL(endpoint);
+      let body = file;
+      if (backend === 'php') {
+        body = new FormData();
+        body.append('fileforphp', file, file.name || 'edited-image.png');
+      } else {
+        url.searchParams.set('name', file.name || 'edited-image.png');
+        url.searchParams.set('type', file.type || 'image/png');
+      }
+      fetch(url, { method: 'POST', body })
+        .then(async response =&gt; {
+          const text = await response.text();
+          if (!response.ok || !text.startsWith('READY:'))
+            throw new Error(text || 'Upload failed');
+          const imageUrl = new URL(text.slice(6), endpoint);
+          if (!['http:', 'https:'].includes(imageUrl.protocol))
+            throw new Error('Invalid image URL from server');
+          callback(imageUrl.href);
+        })
+        .catch(error =&gt; callback(null, error.message || 'Upload failed'));
+    };
+    // Compatibility with older image-editor plugin bundles:
+    window.rte_file_upload_handler = config.file_upload_handler;
+    const editor = new RichTextEditor('#editor', config);
+    document.getElementById('read-html').onclick = function () {
+      document.getElementById('result').textContent = editor.getHTMLCode();
+    };
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p>The Read document HTML button displays the value; it deliberately does not pretend
+to save it. Send that value to your document backend and sanitize it there. The
+<code>?uploads=server</code> switch is only for the supplied demos; it is not an editor API
+and is not needed when your application assigns the handler directly as above.</p>
+<h3>Which files do I copy?</h3>
+<table><tr><th>Backend</th><th>Required server pieces</th><th>Host setup</th></tr>
+<tr><td>Core MVC / Razor</td><td>Controllers/RTEUploadController.cs, ImageUploadPolicy.cs, ImageStore.cs, StoragePolicy.cs</td><td>Adjust namespaces; install the demo's ImageSharp dependency and review its license. Register MVC controllers and map the conventional RTEUpload/ImageUploadHandler route. Enable static files for wwwroot.</td></tr>
+<tr><td>Blazor Server</td><td>ImageUploadPolicy.cs, ImageStore.cs, StoragePolicy.cs and the /imageupload endpoint from Program.cs</td><td>Copy the endpoint into your existing app startup, not a second Program class. Keep static-file serving and your authentication middleware.</td></tr>
+<tr><td>Framework MVC / Web Forms</td><td>ImageUploadPolicy.cs, ImageStore.cs, StoragePolicy.cs plus RTEUploadController.cs or RTEUpload.ashx</td><td>Add the C# files to project Compile items and use the correct namespaces. System.Drawing is a Windows demo dependency, not a supported production imaging service.</td></tr>
+<tr><td>PHP</td><td>rte-image-upload.php, image-policy.php, image-store.php, storage-policy.php</td><td>PHP 8 with GD and EXIF (DOM for document sanitization). Keep the files together, configure PHP request limits, and let the PHP account create/write processedimages. Never serve PHP source as plain text.</td></tr>
+<tr><td>JavaScript / TypeScript</td><td>The entire image-server folder, including its package.json and lockfile</td><td>Run npm ci, then npm start. Keep server files out of the front-end bundle. For deployment, configure an HTTPS endpoint and returned public media URL instead of the demo's loopback URL.</td></tr></table>
+<p>Copying the handler alone is not enough: its policy and store helpers are required.
+Add authentication, authorization and CSRF handling using your host framework before
+making the endpoint public. Do not duplicate middleware or replace your application's startup.</p>
+<h3>Where do I change each setting?</h3>
+<table><tr><th>Setting</th><th>Change here</th></tr>
+<tr><td>Upload request URL</td><td>Client callback endpoint. In the full example above: endpoints[backend]. Use the application's real base path.</td></tr>
+<tr><td>Storage directory on disk</td><td>Server call to ImageStore.SavePng, rte_store_png or savePng. Use an absolute service-owned directory; never put a Windows disk path into an img src.</td></tr>
+<tr><td>Public image URL</td><td>Server READY: response and static/media serving route. Changing the disk folder alone does not expose a URL. Core returns PathBase + /processedimages; PHP returns processedimages relative to its endpoint; Node's demo returns its loopback origin.</td></tr>
+<tr><td>Resize / deny / allow and dimensions</td><td>Server ImageUploadPolicy.Process, rte_process_image or processImage call. Example: resize within 1280 × 720. The default remains 1920 × 1080.</td></tr>
+<tr><td>Shared storage quota</td><td>Optional third argument of the store call, in bytes. Example: SavePng(root, png, 50000000), rte_store_png($root, $png, 50000000), savePng(root, png, 50_000_000).</td></tr>
+<tr><td>Disable uploads</td><td>C# StoragePolicy.AllowUpload = false; PHP define RTE_STORAGE_ALLOW_UPLOAD as false before loading the policy; Node storagePolicy.allowUpload = false. These server-wide switches are not user permissions.</td></tr>
+<tr><td>Maximum upload size</td><td>The demo uses a 4,000,000-byte application cap in request reading, image processing and storage. Do not raise only one check. Coordinate all layers and proxy/IIS/PHP limits; multipart requests need overhead.</td></tr></table>
+<h3>First-upload acceptance checklist</h3>
+<ul><li>Page JS and CSS requests succeed and the editor is visible.</li>
+<li>One small JPEG/PNG produces a POST to the expected endpoint, not a front-end fallback page.</li>
+<li>The response is successful plain text beginning READY:, and the returned URL opens an image.</li>
+<li>A generated PNG appears in the intended processedimages directory.</li>
+<li>Read document HTML contains that server URL, not only a data: or blob: URL.</li>
+<li>Your separate document save/reload restores the image while the media server remains available.</li></ul>
+<h2>3. Set your server-owned image policy</h2>
+<table><tr><th>Policy</th><th>Behavior</th></tr>
+<tr><td>resize (default)</td><td>Fit within 1920 × 1080, preserve aspect ratio, never enlarge a small image.</td></tr>
+<tr><td>deny</td><td>Reject images exceeding either configured dimension.</td></tr>
+<tr><td>allow</td><td>Keep source dimensions, but still enforce byte, pixel, and format limits.</td></tr></table>
+<pre><code>// C# (all .NET demos)
+byte[] png = ImageUploadPolicy.Process(bytes, "resize", 1920, 1080);
+
+// PHP / GD
+$png = rte_process_image($bytes, 'resize', 1920, 1080);
+
+// JavaScript / TypeScript / sharp
+const png = await processImage(bytes, 'resize', 1920, 1080);</code></pre>
+<p>All processing examples accept decoded JPEG/PNG only, output PNG with generated filenames,
+limit input and output to 4,000,000 bytes, and limit source pixels to 16 million.
+Set dimensions and mode in server code, never from an untrusted request.
+The existing general-document upload branches are outside this image policy.</p>
+<p>These examples apply EXIF orientation to the pixels before discarding metadata, so camera
+photos keep their displayed rotation and mirroring. Resize and deny policies use the oriented
+width and height. Metadata itself and animation are not preserved. PHP requires GD and EXIF:
+check that <code>php -m</code> lists both, and enable them in the web server's PHP runtime too.
+GIF, WebP, SVG and other formats are not accepted by the processing endpoints.
+PHP's original general upload endpoint remains separate. Do not remove validation to add a format:
+extend the decoder allowlist, tests, output policy and documentation together.</p>
+<h2>4. Insert, edit and save</h2>
+<p>Insert-image upload and supported paste/drop flows call your upload handler. An existing remote URL
+can be inserted with <code>editor.insertImageByUrl(url)</code>; this does not upload, validate or copy
+the remote file through these servers. The optional image-editor plugin can crop/rotate/edit images.
+Saving edits must use the same upload callback; without a handler it can leave a data URL in the HTML.
+Loading remote images into a canvas also needs the source server's CORS permission.</p>
+<p>After uploading, save <code>editor.getHTMLCode()</code> through your application's document backend.
+Uploading an image does not save the document. Sanitize stored HTML before displaying it to other users.
+Replaced or deleted images are not automatically deleted from storage; track references and implement
+authorized cleanup separately.</p>
+<h2>5. Verify before deployment</h2>
+<ul><li>Upload a normal PNG/JPEG and reload the returned URL and saved document.</li>
+<li>Upload a wide/tall image and confirm its stored dimensions, not only its CSS display size.</li>
+<li>Test deny/allow/resize, empty files, renamed non-images, corrupt data, oversized bytes and pixel count.</li>
+<li>Test paste/drop and edited-image save. Confirm the result contains a server URL instead of a data URL.</li>
+<li>Test failed uploads: the editor must show the callback error and not insert a broken image.</li>
+<li>Check subpath hosting, HTTPS, and permissions on the upload directory.</li></ul>
+<h2>6. Troubleshooting</h2>
+<table><tr><th>Symptom</th><th>Check</th></tr>
+<tr><td>HTTP 404/405 or HTML instead of READY:</td><td>Wrong endpoint, server not running, missing route, or login redirect. Inspect the network response.</td></tr>
+<tr><td>HTTP 413 / PHP empty upload</td><td>Align proxy/IIS/Kestrel/PHP request limits. Multipart overhead needs extra request space; the image limit remains 4,000,000 bytes.</td></tr>
+<tr><td>Node fetch or CORS failure</td><td>Start image-server on 127.0.0.1:5001. Default allowed origins are localhost/127.0.0.1 ports 5173, 4200 and 8000. If your dev port changes, configure DEMO_ORIGINS. HTTPS pages cannot call an HTTP backend.</td></tr>
+<tr><td>PHP processing fails</td><td>Use PHP 8 with GD enabled and a writable processedimages directory; verify upload_max_filesize and post_max_size. Check for a full quota or stale lock.</td></tr>
+<tr><td>Image rotates or loses animation</td><td>This intentionally limited example does not apply EXIF orientation or preserve multiple frames.</td></tr>
+<tr><td>Upload works but disappears on reload</td><td>Save the editor document separately; keep the returned file accessible.</td></tr></table>
+<h2>7. Production checklist and scope</h2>
+<h3 id="upload-lifecycle">Wait for images before saving</h3>
+<p>The JavaScript, React, Vue and Angular demos include an image-upload adapter with
+pending counts, request progress, cancellation and a 60-second timeout. Their
+<code>assertUploadsReady()</code> helper blocks reading content for saving while an upload
+is pending or a failure has not been reviewed. This helper belongs to the examples,
+not the editor's built-in API. The minimal setup snippet above demonstrates the upload
+protocol only; copy the full adapter from your demo for these lifecycle controls.</p>
+<ol>
+<li>Start the image server and open the upload-enabled demo as described above.</li>
+<li>Insert a small JPEG/PNG. Wait for “No image uploads pending,” not just 100%:
+the server still needs to process the uploaded bytes and return the image URL.</li>
+<li>If it fails, check the error and select the image again to retry. Review the document
+for missing images, then acknowledge the failure before saving. Successful later uploads
+do not automatically clear an earlier error.</li>
+<li>Call <code>assertUploadsReady()</code> immediately before taking the document snapshot
+for your save request. Confirm the document save response before showing success.</li>
+<li>Reload the saved document and open the inserted image URL to verify both kinds of persistence.</li>
+</ol>
+<p>Cancel stops the browser request; it cannot guarantee cancellation of server work or
+delete an image already stored. Progress covers active requests, so the aggregate percentage
+can change when another upload starts or finishes. There are no automatic retries.
+Unsubscribe from state updates and cancel pending requests when your editor view is destroyed.
+The supplied adapter has module-level state for a single editor; isolate state per editor
+for applications with several independent editor instances.</p>
+<p><strong>What Save means today:</strong> React, Vue and Angular save their document to
+browser localStorage; plain JavaScript Read HTML only displays content. Their Node image
+server does not yet save documents. Implement a separately authenticated, authorized and
+server-validated/sanitized document save/load endpoint for production. The C# image
+examples use their own upload handler, not this JavaScript adapter.</p>
+<h3 id="native-form-save">C# and PHP native form submission</h3>
+<p>The MVC, Razor, Framework MVC, Web Forms and PHP form examples block submission
+while their <code>rte_upload_state.pending</code> count is nonzero and announce a status
+message. Wait until the uploaded image URL is inserted, then submit again; there is no
+automatic resubmission. They read <code>editor1.getHTMLCode()</code> in the submit handler
+to include the last native edit before a deferred change event. Upload requests time out
+after 60 seconds and release their pending count on success, failure or cancellation.</p>
+<p>This is single-page demo state, not a built-in editor API. Zero pending requests does
+not prove success: after failure or cancellation, inspect and retry or remove the missing
+image before saving. Use <code>requestSubmit()</code> rather than <code>form.submit()</code>;
+the latter bypasses validation and submit listeners. If you build an Ajax save button,
+check your upload state and read fresh HTML in that handler too. Image upload and document
+persistence are separate operations. Custom integrations must implement their own
+upload-aware save workflow.</p>
+<h3 id="blazor-save-walkthrough">Blazor: upload, save, reload and navigate</h3>
+<p>Run the Blazor Server demo and open <code>/save-document</code>. This page uses
+<code>SetupScript="RTEJS_Demo_FileUpload"</code> to send JPEG/PNG files to its validated
+<code>imageupload</code> endpoint. Drop an image, wait for its <code>processedimages</code>
+URL, choose Save to server, then refresh and verify the document and image return.</p>
+<p><code>RTEJS_Demo_GetHTMLForSave</code> checks pending uploads and reads current HTML
+in one JavaScript call; the C# handler announces unfinished uploads and does not save
+an incomplete snapshot. A completed or cancelled request is not proof of success:
+review missing images before saving. The example writes one sanitized shared file
+under <code>App_Data</code>, not a multi-user document database. Add authentication,
+ownership checks and production storage. Preserve <code>RTEJS_Dispose</code> and the
+interop's host-removal cleanup when adapting the component for route navigation.</p>
+<p>For loading and clearing from C#, open <code>/controlled-value</code>. Use
+<code>@bind-HtmlCode="documentHtml"</code> and assign the model in your handler;
+the existing instance updates without echoing a user-change event. Changes made
+while a language script loads are retained. <code>InitHtml</code> is only the
+initial template. Config, language and setup callbacks are initialization settings;
+change Blazor <code>@key</code> to recreate the editor when those settings change.</p>
+<h3 id="php-save-walkthrough">PHP: upload, save, reload</h3>
+<p>Use PHP 8 with GD and DOM enabled. Start the PHP server using IMAGE-UPLOAD.md,
+then open <code>ajax.php?uploads=server</code>. The form.php page demonstrates form
+submission; the Ajax page includes document persistence and upload-aware saving.</p>
+<ol>
+<li>Upload a small JPEG/PNG. Wait until its server URL is inserted.</li>
+<li>Choose Save to server and wait for confirmation. Uploading alone does not save HTML.</li>
+<li>Refresh to restore the document. An intentionally empty saved document stays empty.</li>
+<li>After upload failure/cancellation, retry or inspect missing images, then choose
+Review failed upload. A later successful upload does not clear an earlier error automatically.</li>
+</ol>
+<p>The PHP Ajax example blocks Save/Reload while uploads are pending or failures
+remain unreviewed. It prevents overlapping document requests, keeps newer edits,
+and requests an exit warning for unsaved/pending work. Warnings are browser-dependent;
+there is no autosave or embedded-image scanning.</p>
+<p>Copy document.php, document-store.php, sanitize-html.php, image-store.php and
+storage-policy.php together. Storage is one shared local document capped at
+1,000,000 bytes, with locking and same-directory replacement; this is not a
+multi-user database. Raw documents default to a private sibling directory outside
+the Web document root, named <code>rte-php-demo-private-&lt;project-hash&gt;</code>.
+Set <code>RTE_DOCUMENT_ROOT</code> to another absolute service-owned local directory
+outside the Web root if necessary. A correct <code>DOCUMENT_ROOT</code> server setting
+and write permission are required; unavailable or public storage fails with HTTP 503.</p>
+<p>Older <code>saved/document.html</code> files are not automatically moved or deleted.
+Stop writers, back up and migrate the file to the private directory, then deny HTTP
+access to the old folder. Verify the new endpoint before removing any old copy.
+A private disk directory does not authenticate <code>document.php</code>: add
+authentication, ownership, CSRF protection and request limits before deployment.</p>
+<p>PHP document requests time out after 30 seconds, including response reading.
+A timed-out save may already have completed on the server. Use Download current
+draft before reloading or retrying after an uncertain result. The downloaded HTML
+is unsanitized and images remain external links; treat it as untrusted data.
+Downloading does not mark the editor saved or guarantee the browser stored the file.</p>
+<h3>Processed-image storage and quota</h3>
+<p>New processed images are saved in <code>processedimages</code> (under wwwroot in ASP.NET
+Core and under image-server in Node). Existing imageuploads/uploadedfiles URLs remain
+unchanged; old files are not migrated or counted toward this new quota.
+The limit is <strong>100,000,000 bytes per processed-image root</strong>, including nested files.
+Configure the optional quota argument to C# ImageStore.SavePng, PHP rte_store_png, or
+Node savePng on the server. This is a single-host shared-root limit, not a per-user,
+general-document, legacy-PHP-upload or distributed-storage quota.</p>
+<p>An exclusively created .rte-upload.lock covers the size scan and file write.
+Concurrent uploads may return a busy error; retry after the active write finishes.
+The code rejects linked roots/entries, caps scans at 10,000 entries and 32 directory levels,
+uses generated filenames with exclusive creation, and removes its own partial output on
+ordinary write failures. Images and locks are not included in the download ZIPs.
+The write helper expects bytes already validated by the image processor.</p>
+<p><strong>Deployment boundary:</strong> use a local filesystem with exclusive-create
+semantics and a directory tree writable only by the service/admin. Every writer to that
+root must use this store. These checks cannot prevent a privileged/local attacker from
+swapping filesystem paths between checks. A process crash can leave a lock or partial
+image: uploads intentionally stay blocked. Stop all writers, inspect the root and remove
+only the confirmed stale lock/partial file before restarting; there is no automatic stale-lock
+deletion. Use database reservations and managed object storage for multi-host deployments.</p>
+<p>The demos now include a storage-policy foundation: StoragePolicy.cs in C#,
+storage-policy.php in PHP, and image-server/storage-policy.mjs or .ts in Node.
+Set C# StoragePolicy.AllowUpload, PHP RTE_STORAGE_ALLOW_UPLOAD, or Node
+storagePolicy.allowUpload on the server to disable uploads. Configure once at startup;
+never change shared flags from a user's request or treat them as per-user permissions.
+Virtual-name validators reject unsafe segments but do not resolve filesystem paths
+or protect against symlink races. Destructive operation names are denied by the helper;
+no delete/move/rename endpoints are provided.</p>
+<p>Require authentication and per-user authorization, CSRF protection for cookie-authenticated endpoints,
+rate/concurrency limits, per-user quotas for all storage categories and timeouts. Keep upload storage non-executable, serve correct
+content types with nosniff, and use a separate media origin where practical. Add malware scanning and
+safe download rules for general documents. Do not trust MIME types, filenames, or CORS as authorization.
+Use a maintained decoder with resource isolation for hostile inputs.</p>
+<p><strong>ASP.NET Core dependency release blocker:</strong> these local examples pin
+ImageSharp 3.1.12 for a reproducible build. It has published security advisories;
+do not treat this pin as a recommendation for an internet-facing upload service.
+JPEG/PNG signatures are checked before identification, ICC conversion is not used,
+and output metadata is stripped, but these restrictions do not replace a maintained
+dependency. Review the
+<a href="https://github.com/SixLabors/ImageSharp/security/advisories">official advisories</a>
+and upgrade to an applicable patched release after checking its build-license
+requirements. Do not disable licensing checks or distribute a private license key.</p>
+<p>ImageSharp has separate licensing: review <a href="https://sixlabors.com/pricing/">Six Labors terms</a>.
+RichTextEditor does not grant an ImageSharp license. The Framework examples use System.Drawing for
+local Windows demonstration; it is not a supported ASP.NET production imaging service. Replace it with
+a supported image processing library/service before deployment. Node examples use
+<a href="https://sharp.pixelplumbing.com/api-constructor/">sharp input limits</a> and
+<a href="https://sharp.pixelplumbing.com/api-resize/">fit-within resizing</a>.</p>
+<p>This supplies upload validation and resize-policy examples, not full parity with the old .NET editor.
+Watermarks, gallery rename/move/delete, per-folder permissions, per-user/category quotas, thumbnail services and image maps
+are not implemented here. Those require separate application/backend features.</p>
+</body></html>

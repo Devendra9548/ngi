@@ -1,3 +1,4 @@
+@php $site = new \App\Services\HomeCms(); @endphp
 <footer class="brb-footer">
     <div class="brb-footer-main">
         <div class="container-fluid px-lg-4">
@@ -11,23 +12,23 @@
                         </div>
 
                         <div class="brb-footer-social">
-                            <a href="#" aria-label="Facebook">
+                            <!-- <a href="#" aria-label="Facebook">
                                 <i class="fa-brands fa-facebook-f"></i>
-                            </a>
+                            </a> -->
 
-                            <a href="#" aria-label="Instagram">
+                            <a href="{{ $site->get('global','instagram','#') }}" aria-label="Instagram" target="_blank">
                                 <i class="fa-brands fa-instagram"></i>
                             </a>
 
-                            <a href="#" aria-label="X">
+                            <!-- <a href="#" aria-label="X">
                                 <i class="fa-brands fa-x-twitter"></i>
                             </a>
 
                             <a href="#" aria-label="LinkedIn">
                                 <i class="fa-brands fa-linkedin-in"></i>
-                            </a>
+                            </a> -->
 
-                            <a href="#" aria-label="YouTube">
+                            <a href="{{ $site->get('global','youtube','#') }}" aria-label="YouTube" target="_blank">
                                 <i class="fa-brands fa-youtube"></i>
                             </a>
                         </div>
@@ -144,14 +145,10 @@
 
 </footer>
 
-
-<!-- WhatsApp -->
 <a href="#" class="brb-footer-whatsapp" aria-label="WhatsApp">
     <i class="fa-brands fa-whatsapp"></i>
 </a>
 
-
-<!-- Help Button -->
 <a href="#" class="brb-footer-help">
     <span class="brb-footer-help-icon">?</span>
     <span>Help</span>

@@ -4,20 +4,21 @@
 <title>Our Blogs | NextGen Impact</title>
 @endsection
 @section('body')
+@inject('cms', 'App\Services\HomeCms')
 
-<x-mainbanner name="Our Blogs" para="Stories That Inspire Change..." imgs="/assets/imgs/contact/13.jpeg"/>
+<x-mainbanner :name="$cms->get('blog_page','banner_title','Our Blogs')" :para="$cms->get('blog_page','banner_text','Stories That Inspire Change...')" :imgs="$cms->get('blog_page','banner_image','/assets/imgs/contact/13.jpeg')" />
 
 <section class="ngi-blog-section">
     <div class="container">
         <div class="ngi-blog-toolbar">
 
             <div class="ngi-blog-count">
-                <span>Explore</span>
-                <strong>Our Latest Stories</strong>
+                <span>{{ $cms->get('blog_page','eyebrow','Explore') }}</span>
+                <strong>{{ $cms->get('blog_page','toolbar_title','Our Latest Stories') }}</strong>
             </div>
 
             <form action="{{ url('/blog') }}" method="GET" class="ngi-blog-search">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search stories...">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="{{ $cms->get('blog_page','search_placeholder','Search stories...') }}">
                 <button type="submit"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
             </form>
         </div>
@@ -34,10 +35,10 @@
                     </div>
                     <div class="ngi-blog-content">
                         <div class="ngi-blog-meta">
-                            <span><i class="fa-regular fa-calendar"></i>{{ $blog->created_at->format('j M, Y') }}</span>
+                            <span><i class="fa-regular fa-calendar"></i>{{ optional($blog->created_at)->format('j M, Y') }}</span>
                         </div>
                         <h2>{{ $blog->title }}</h2>
-                        <p>{{ \Illuminate\Support\Str::limit($blog->description, 125) }}</p>
+                        <p>{{ \Illuminate\Support\Str::limit(strip_tags($blog->shortdesc ?: $blog->description), 125) }}</p>
                         <span href="/blog/{{ $blog->slug }}" class="ngi-read-more">Read Story <i class="fa-solid fa-arrow-right"></i></span>
                     </div>
                     </a>

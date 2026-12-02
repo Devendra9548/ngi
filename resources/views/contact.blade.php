@@ -14,16 +14,17 @@
 </style>
 @endsection
 @section('body')
-<x-mainbanner name="Reach Out." para="We are here always.." imgs="/assets/imgs/contact/12.jpeg" />
+@inject('cms', 'App\Services\HomeCms')
+<x-mainbanner :name="$cms->get('contact','banner_title','Reach Out.')" :para="$cms->get('contact','banner_text','We are here always..')" :imgs="$cms->get('contact','banner_image','/assets/imgs/contact/12.jpeg')" />
 
 <section class="first-section">
     <div class="container-fluid">
         <div class="row">
             <div class="col-12">
-                <h2 class="text-center">General <span>Support</span></h2>
+                <h2 class="text-center">{{ $cms->get('contact','support_heading','General') }} <span>{{ $cms->get('contact','support_span','Support') }}</span></h2>
             </div>
             <div class="col-12 col-md-6 left-clm">
-                <img src="/assets/imgs/contact/7.webp" alt="14" width="100%">
+                <img src="{{ $cms->get('contact','support_image','/assets/imgs/contact/7.webp') }}" alt="Support" width="100%">
                 <div class="contact-box">
                     <div class="single-contact-box d-flex align-items-center">
                         <div class="icon-box">
@@ -31,7 +32,7 @@
                         </div>
                         <div class="contact-text">
                             <h3>Our Mail</h3>
-                            <p>info@nextgenimpact.com</p>
+                            <p>{{ $cms->get('global','email','info@nextgenimpact.com') }}</p>
                         </div>
                     </div>
                 </div>
@@ -42,7 +43,7 @@
                         </div>
                         <div class="contact-text">
                             <h3>Our Contact</h3>
-                            <p>+91 91273 65136</p>
+                            <p>{{ $cms->get('global','phone','+91 91273 65136') }}</p>
                         </div>
                     </div>
                 </div>
@@ -53,17 +54,17 @@
                         </div>
                         <div class="contact-text">
                             <h3>Registered Office Address</h3>
-                            <p>Plot No. 36, Portion Left, Ground Floor, Block-F14, Phase II, Model Town, Delhi – 110009</p>
+                            <p>{{ $cms->get('global','address','Plot No. 36, Portion Left, Ground Floor, Block-F14, Phase II, Model Town, Delhi – 110009') }}</p>
                         </div>
                     </div>
                 </div>
             </div>
             <div class="col-12 col-md-6 right-clm">
               <div class="right-inner-clm">
-                <p class="mb-0">Ready To Bring The Change? </p>
-                <p class="mb-3">Let's get to work. </p>
-                <img src="/assets/imgs/contact/3.webp" alt="15" width="100%">
-                <a href="#" class="globalbtn">Contact Us Now <i class="fa-solid fa-arrow-right"></i></a>
+                <p class="mb-0">{{ $cms->get('contact','card_line1','Ready To Bring The Change?') }}</p>
+                <p class="mb-3">{{ $cms->get('contact','card_line2','Let\'s get to work.') }}</p>
+                <img src="{{ $cms->get('contact','card_image','/assets/imgs/contact/3.webp') }}" alt="Contact" width="100%">
+                <a href="#" class="globalbtn">{{ $cms->get('contact','card_button','Contact Us Now') }} <i class="fa-solid fa-arrow-right"></i></a>
               </div>
             </div>
         </div>
@@ -74,12 +75,12 @@
     <div class="container-fluid py-5">
         <div class="row">
             <div class="col-12">
-                <h2 class="text-center">Child Protection <span>Code Of Conduct</span></h2>
+                <h2 class="text-center">{{ $cms->get('contact','cp_heading','Child Protection') }} <span>{{ $cms->get('contact','cp_span','Code Of Conduct') }}</span></h2>
             </div>
             <div class="col-12 col-md-6 left-clm">
               <div class="right-inner-clm">
-                <p class="mb-3">Child Protection Code Of Conduct For Children of India. </p>
-                <img src="/assets/imgs/contact/5.webp" alt="15" width="100%">
+                <p class="mb-3">{{ $cms->get('contact','cp_text','Child Protection Code Of Conduct For Children of India.') }}</p>
+                <img src="{{ $cms->get('contact','cp_image','/assets/imgs/contact/5.webp') }}" alt="Child protection" width="100%">
               </div>
             </div>
             <div class="col-12 col-md-6 mt-5 mt-md-0">
@@ -123,23 +124,13 @@
     </div>
 </section>
 
-<section class="cta-section">
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-12 text-center">
-                <h2>Our Registered <span>Offices</span></h2>
-                <p class="heading">Our Address</p>
-                <p class="address">Plot No. 36, Portion Left, Ground Floor, Block-F14, Phase II, Model Town, Delhi – 110009</p>
-                <a href="{{route('contact')}}" class="globalbtn">Need Help? Get in Touch <i class="fa-solid fa-arrow-right"></i></a>
-            </div>
-        </div>
-    </div>
-</section>
+@include('partials.office-cta')
 
 <script src="/assets/js/front/contact.js"></script>
 
 @endsection
 
+@section('customjs')
 <script>
 function validphone() {
     const phoneInput = document.getElementById('phone');
@@ -163,4 +154,4 @@ function validphone() {
     }
 }
 </script>
-
+@endsection

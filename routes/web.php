@@ -5,6 +5,8 @@ use App\Http\Controllers\frontendController;
 use App\Http\Controllers\backendController;
 use App\Http\Controllers\usersController;
 use App\Http\Controllers\RazorpayController;
+use App\Http\Controllers\HomeCmsController;
+use App\Http\Controllers\BlogAdminController;
 
 /*
 |--------------------------------------------------------------------------
@@ -26,35 +28,23 @@ Route::get('/dev', [frontendController::class, 'working']);
 
 Route::middleware(['safty'])->group(function () {
 Route::get('/', [frontendController::class, 'home'])->name('homepage');
-Route::get('/home2', [frontendController::class, 'home2'])->name('homepage2');
 Route::get('/about', [frontendController::class, 'about'])->name('about'); 
-Route::get('/our-solution', [frontendController::class, 'oursolution'])->name('oursolution');
 Route::get('/our-work', [frontendController::class, 'ourWork'])->name('ourWork');
 Route::get('/our-team', [frontendController::class, 'ourTeam'])->name('ourTeam');
 Route::get('/gallery', [frontendController::class, 'gallery'])->name('gallery');
 Route::get('/video-gallery', [frontendController::class, 'videoGallery'])->name('videoGallery');
 Route::get('/impact', [frontendController::class, 'impact'])->name('impact');
-Route::get('/legal-notice', [frontendController::class, 'legalnotice'])->name('legalnotice');
 Route::get('/privacy-policy', [frontendController::class, 'privacypolicy'])->name('privacy');
 Route::get('/terms-and-conditions', [frontendController::class, 'termsConditions'])->name('termsConditions');
 Route::get('/partner-with-us', [frontendController::class, 'partnerWithUs'])->name('partnerWithUs');
 Route::get('/donation', [frontendController::class, 'donation'])->name('donation');
-Route::get('/affiliation', [frontendController::class, 'affiliations'])->name('affiliations');
 Route::get('/careers', [frontendController::class, 'careers'])->name('careers');
-
-Route::get('/ncnda7', [frontendController::class, 'ncnda'])->name('ncnda');
-Route::get('/ncnda', [frontendController::class, 'ncndamain'])->name('ncndamain');
 
 Route::get('/search', [frontendController::class, 'search'])->name('front.search');
 Route::get('/blog', [frontendController::class, 'blog'])->name('blog');
 Route::get('/blog/{slug}', [frontendController::class, 'singleblog'])->name('front.singleblog');
 Route::get('/contact-us', [frontendController::class, 'contact'])->name('contact');
 Route::post('/contact-us', [frontendController::class, 'sendcontact']); 
-Route::post('/affiliateform-post', [frontendController::class, 'sendaffiliateform']); 
-
-
-// Route::get('/categories', [frontendController::class, 'blogcategories'])->name('front.categories');
-// Route::get('/categories/{slug}', [frontendController::class, 'singlecategories'])->name('front.singlecategories');
 
 Route::get('/login',[usersController::class,'users'])->name('login.users');
 Route::post('/checklogin',[usersController::class,'checklogin'])->name('checklogin.users');
@@ -64,7 +54,6 @@ Route::get('/dashboard',[usersController::class, 'dashboard'])->name('login.dash
 Route::get('/dashboard/{id}',[usersController::class, 'getorder']);
 Route::delete('/dashboard/{id}',[usersController::class, 'deletegetorder']);
 Route::post('/dashboard/userupdate',[usersController::class, 'userupdate']);
-Route::post('/purchased',[usersController::class, 'purchased']);
 
 Route::prefix('/admin')->group(function(){
   Route::get('/',[backendController::class, 'login']);
@@ -72,12 +61,18 @@ Route::prefix('/admin')->group(function(){
   Route::post('/login',[backendController::class, 'checklogin'])->name('login');
   Route::get('/logout',[backendController::class, 'logout'])->name('logout');
 
-  Route::get('/all-products',[backendController::class, 'allblogs'])->name('all-blogs');
-  Route::get('/add-product',[backendController::class, 'addblog'])->name('add-blog');
-  Route::post('/add-product',[backendController::class, 'wpaddblog'])->name('wpadd-blog');
-  Route::post('/update-product',[backendController::class, 'UpdateBlog']);
-  Route::get('/edit-blog/{id}',[backendController::class, 'editblog']);
-  Route::delete('/delete-blog/{id}',[backendController::class, 'DeleteBlog']);
+  // ---- Blogs (BlogAdminController) ----
+  Route::middleware('admincms')->group(function () {
+    Route::get('/all-blogs',[BlogAdminController::class, 'index'])->name('all-blogs');
+    Route::get('/add-blog',[BlogAdminController::class, 'create'])->name('add-blog');
+    Route::post('/add-blog',[BlogAdminController::class, 'store'])->name('wpadd-blog');
+    Route::get('/edit-blog/{id}',[BlogAdminController::class, 'edit'])->name('edit-blog');
+    Route::post('/update-blog',[BlogAdminController::class, 'update'])->name('update-blog');
+    Route::delete('/delete-blog/{id}',[BlogAdminController::class, 'destroy'])->name('delete-blog');
+  });
+  // purane links ke liye
+  Route::redirect('/all-products', '/admin/all-blogs');
+  Route::redirect('/add-product', '/admin/add-blog');
 
   Route::get('/all-homes/{id}',[backendController::class, 'allhomes'])->name('all-homes');
   Route::post('/update-home',[backendController::class, 'Updatehome']);
@@ -96,21 +91,21 @@ Route::prefix('/admin')->group(function(){
   Route::get('/single-contact-export-pdf/{id}', [backendController::class, 'singlecontactdownloadPDF']);
 
 
-  Route::get('/all-affiliates',[backendController::class, 'allAffiliates'])->name('all-affiliates');
-  Route::get('/single-affiliate/{id}',[backendController::class, 'singleAffiliate'])->name('single-affiliate');
-  Route::delete('/delete-affiliate/{id}',[backendController::class, 'DeleteAffiliate']);
   Route::get('/export-csv', [backendController::class, 'downloadCSV'])->name('export.csv');
   Route::get('/export-csv/{id}', [backendController::class, 'singledownloadCSV']);
   Route::get('/export-pdf', [backendController::class, 'downloadPDF'])->name('export.pdf');
   Route::get('/export-pdf/{id}', [backendController::class, 'singledownloadPDF']);
   
 
-  Route::get('/all-blogs-categories',[backendController::class, 'allcategories'])->name('all-blogs-categories');
-  Route::get('/add-blog-category',[backendController::class, 'addcategory'])->name('add-blog-category');
-  Route::post('/add-blog-category',[backendController::class, 'wpaddcategory'])->name('wpadd-blog-category');
-  Route::post('/update-blog-category',[backendController::class, 'UpdateBlogCategory']);
-  Route::get('/edit-blog-categories/{id}',[backendController::class, 'editblogcategories']);
-  Route::delete('/delete-blog-categories/{id}',[backendController::class, 'DeleteBlogCategory']);
+  // ---- Blog categories (BlogAdminController) ----
+  Route::middleware('admincms')->group(function () {
+    Route::get('/all-blogs-categories',[BlogAdminController::class, 'categories'])->name('all-blogs-categories');
+    Route::get('/add-blog-category',[BlogAdminController::class, 'createCategory'])->name('add-blog-category');
+    Route::post('/add-blog-category',[BlogAdminController::class, 'storeCategory'])->name('wpadd-blog-category');
+    Route::get('/edit-blog-categories/{id}',[BlogAdminController::class, 'editCategory'])->name('edit-blog-category');
+    Route::post('/update-blog-category',[BlogAdminController::class, 'updateCategory'])->name('update-blog-category');
+    Route::delete('/delete-blog-categories/{id}',[BlogAdminController::class, 'destroyCategory'])->name('delete-blog-category');
+  });
 
   
   Route::get('/all-customers',[backendController::class, 'allcustomers'])->name('all-customers');
@@ -134,6 +129,17 @@ Route::prefix('/admin')->group(function(){
   Route::get('/edit-page/{id}',[backendController::class, 'geteditpage']); 
   Route::post('/update-page',[backendController::class, 'updatepageseo']); 
   Route::get('/delete-page/{id}',[backendController::class, 'deletepageseo']); 
+
+  // ---- Home Page CMS ----
+  Route::middleware('admincms')->prefix('/home-page')->group(function () {
+    Route::get('/',[HomeCmsController::class, 'index'])->name('homecms.index');
+    Route::get('/section/{section}',[HomeCmsController::class, 'edit'])->name('homecms.edit');
+    Route::post('/section/{section}',[HomeCmsController::class, 'saveContent'])->name('homecms.content');
+    Route::post('/section/{section}/{group}/items',[HomeCmsController::class, 'itemStore'])->name('homecms.item.store');
+    Route::post('/section/{section}/{group}/bulk',[HomeCmsController::class, 'itemBulk'])->name('homecms.item.bulk');
+    Route::post('/items/{id}',[HomeCmsController::class, 'itemUpdate'])->name('homecms.item.update');
+    Route::delete('/items/{id}',[HomeCmsController::class, 'itemDelete'])->name('homecms.item.delete');
+  });
 });
 
 Route::get('/{slug}',[frontendController::class, 'redirectpage'])->name('front.redirectpage');

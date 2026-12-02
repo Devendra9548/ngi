@@ -24,30 +24,24 @@ Dashboard
 <div class="main-container">
   <div class="container">
     <div class="row">
-        <!-- <div class="col-3">
-          <div class="cscard text-center">
-            <h2>Total Blogs</h2>
-            <p>{{ $customer }}</p>
-            <a href="/admin/all-customers" class="btn btn-primary px-3 py-2" > View All <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-          </div>
-        </div> -->
+      
         <div class="col-3">
           <div class="cscard text-center">
-            <h2>Total Products</h2>
+            <h2>Total Blogs</h2>
             <p>{{$customer}}</p>
             <a href="{{route('all-blogs')}}" class="btn btn-primary px-3 py-2" > View All <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
           </div>
         </div>
         <div class="col-3">
           <div class="cscard text-center">
-            <h2>Total Affiliates</h2>
+            <h2>All Messages</h2>
             <p>{{$affiliate}}</p>
             <a href="{{route('all-affiliates')}}" class="btn btn-primary px-3 py-2" > View All <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
           </div>
         </div>
         <div class="col-3">
           <div class="cscard text-center">
-            <h2>Total Contacts</h2>
+            <h2>All Leads</h2>
             <p>{{$contact}}</p>
             <a href="{{route('all-contacts')}}" class="btn btn-primary px-3 py-2" > View All <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
           </div>
